@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Рейтинг — Сад удачи{% endblock %}
+
+{% block content %}
+<section id="ranking">
+  <span class="over">善 &nbsp; / &nbsp; ЩЕДРОСТЬ</span>
+  <h1>Самые щедрые</h1>
+  <p>Подаренная удача и поддержка чужих желаний.</p>
+
+  <div id="rankingBody" aria-live="polite">
+    {% if rows %}
+      <ol class="ranking-list">
+        {% for row in rows %}
+          <li>
+            <a href="{% url 'player' row.user.pk %}">{{ row.user.display_name }}</a>
+            <strong>{{ row.total }} удачи</strong>
+          </li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load tz %}
+
+{% block title %}Красные конверты — Сад удачи{% endblock %}
+
+{% block content %}
+<section id="mail">
+  <span class="over">手紙 &nbsp; / &nbsp; ПОДАРКИ</span>
+  <h1>Красные конверты</h1>
+
+  {% if gate %}
+    
+    <div id="mailGate">
+      <a href="{% url 'profile' %}">Войди, чтобы отправлять и получать удачу</a>
+    </div>
+  {% else %}
+    <div class="post-layout">
+      
+      <div class="post-panel">
+        <h2>Отправить конверт</h2>
+
+        
+        <form method="get" action="{% url 'mail' %}">
+          <label for="{{ search_form.term.id_for_label }}">{{ search_form.term.label }}</label>
+          {{ search_form.term }}
+          <button type="submit">Найти</button>
+        </form>
+
+        {% for match in matches %}
+          <div class="person-row">
+            <a href="{% url 'player' match.pk %}">{{ match.display_name }}</a>
+            
+            <a class="button-link"
+               href="?term={{ term|urlencode }}&amp;recipient={{ match.pk }}">Выбрать</a>
+          </div>
+        {% empty %}
+          {% if term %}<p>Никого не нашли.</p>{% endif %}
+        {% endfor %}
+
+        
+        {% if recipient_name %}
+          <form method="post" action="{% url 'send_envelope' %}">
+            {% csrf_token %}
+            {{ send_form.recipient }}
+            {{ send_form.request_id }}
+
+            <h3>Кому — {{ recipient_name }}</h3>
+
+            <label for="{{ send_form.amount.id_for_label }}">{{ send_form.amount.label }}</label>
+            {{ send_form.amount }}
+            {% if send_form.amount.errors %}<p class="error">{{ send_form.amount.errors|join:" " }}</p>{% endif %}
+
+            <label for="{{ send_form.note.id_for_label }}">{{ send_form.note.label }}</label>
+            {{ send_form.note }}
+
+            <button type="submit">Отправить удачу</button>
+          </form>
+        {% else %}
+          <p class="form-note">Найди игрока по имени и нажми «Выбрать».</p>
+        {% endif %}
+      </div>
+
+      
+      <div class="post-panel">
+        <h2>Входящие</h2>
+
+        <div id="letters">
+          {% for letter in letters %}
+            <article class="letter">
+              <a href="{% url 'player' letter.sender.pk %}">{{ letter.sender.display_name }}</a>
+              <p>+{{ letter.amount }} удачи</p>
+              {% if letter.note %}<p>{{ letter.note }}</p>{% endif %}
+              <small>{{ letter.created_at|localtime|date:"d.m.Y H:i" }}</small>
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if has_more %}
+          <a class="button-link" href="?before={{ next_cursor }}">Показать ещё</a>
+        {% endif %}
+        {% if not letters %}<p id="inboxStatus">Пока нет конвертов.</p>{% endif %}
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

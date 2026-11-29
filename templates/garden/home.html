@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Эн — Сад удачи{% endblock %}
+
+{% block content %}
+<section id="home">
+  <div class="hero">
+    <div class="intro">
+      <span class="over">御神籤 &nbsp; / &nbsp; ОМИКУДЗИ</span>
+      <h1>Твоя удача<br><i>на сегодня</i></h1>
+      <p>Вытяни бумажный листок с предсказанием.<br>Каждый день сад готовит новый ответ.</p>
+
+      
+      <form method="post" action="{% url 'draw' %}">
+        {% csrf_token %}
+        {% if drawn_today %}
+          
+          <input type="hidden" name="trial" value="1">
+          <button type="submit">Вытянуть пробный листок</button>
+        {% else %}
+          <button type="submit">Выбрать листок</button>
+        {% endif %}
+      </form>
+    </div>
+
+    
+    <div class="art"{% if card %} role="img" aria-label="Твой листок — {{ card.title }}"{% else %} aria-hidden="true"{% endif %}>
+      <div class="sun"></div>
+      <div class="paper back"{% if card %} hidden{% endif %}><strong>開運</strong></div>
+      <div class="paper front">
+        <small>おみくじ</small>
+        <strong>{% if card %}{{ card.sign }}{% else %}御籤{% endif %}</strong>
+        <em>幸</em>
+      </div>
+      <span class="artlabel">САД УДАЧИ &nbsp; · &nbsp; 御神籤</span>
+    </div>
+  </div>
+
+  
+  {% if card %}
+    <div class="hero-result" aria-live="polite">
+      <span class="result-sign">{{ card.sign }}</span>
+      <h2>{{ card.title }}</h2>
+      <p>{{ card.advice }}</p>
+      <small>
+        {% if card.reward is None %}Пробный листок · без начисления{% else %}Удача за сегодня: +{{ card.reward }}{% endif %}
+      </small>
+      {% if card.saved %}
+        <small>Следующий ежедневный листок — после полуночи по Владивостоку.</small>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

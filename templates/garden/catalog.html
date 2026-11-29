@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Талисманы — Сад удачи{% endblock %}
+
+{% block content %}
+<section id="catalog">
+  <span class="over">お守り &nbsp; / &nbsp; КОЛЛЕКЦИЯ</span>
+  <h1>Талисманы</h1>
+  <p>Купи талисман за монеты и закрепи его в профиле.</p>
+
+  <div id="cards" class="grid">
+    {% for offer in offers %}
+      <article>
+        <img class="charm-image"
+             src="{% static 'talismans/' %}{{ offer.talisman.image }}"
+             alt="{{ offer.talisman.name }}">
+        <small>{{ offer.talisman.rarity }}</small>
+        <h3>{{ offer.talisman.name }}</h3>
+        <p>{{ offer.talisman.description }}</p>
+        <p>{{ offer.talisman.effect }}</p>
+
+        {% if user.is_authenticated %}
+          
+          <form method="post" action="{% url 'buy' offer.talisman.code %}" class="card-buy">
+            {% csrf_token %}
+            <button type="submit"{% if offer.owned %} disabled{% endif %}>
+              {% if offer.owned %}Куплено{% else %}Купить за {{ offer.cost }} монет{% endif %}
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'profile' %}">Войти для покупки · {{ offer.cost }} монет</a>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

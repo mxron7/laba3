@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ player.display_name }} — Сад удачи{% endblock %}
+
+{% block content %}
+<section id="player">
+  <span class="over">縁 &nbsp; / &nbsp; САД УЧАСТНИКА</span>
+  <h1>Профиль участника</h1>
+
+  
+  <div id="playerBody">
+    <div class="profile-heading">
+      <span class="profile-stamp" aria-hidden="true">縁</span>
+      <h2>{{ player.display_name }}</h2>
+    </div>
+
+    <h3>Закреплённые талисманы</h3>
+    <div class="pin-grid">
+      {% for slot in slots %}
+        <div class="pin-slot">
+          {% if slot.talisman %}
+            <img class="charm-image"
+                 src="{% static 'talismans/' %}{{ slot.talisman.image }}"
+                 alt="{{ slot.talisman.name }}">
+            <strong>{{ slot.talisman.name }}</strong>
+          {% else %}
+            <span class="empty-pin" aria-hidden="true">◇</span>
+            <span>Свободный слот</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
